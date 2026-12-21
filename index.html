@@ -6,8 +6,8 @@
   <title>Cipher Bench</title>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; background: #0f172a; color: #f8fafc; }
-    textarea, input, button { width: 100%; padding: 10px; margin: 8px 0 16px; border-radius: 6px; border: 1px solid #334155; font-size: 16px; box-sizing: border-box; }
-    textarea, input { background: #1e293b; color: #f8fafc; }
+    select, textarea, input, button { width: 100%; padding: 10px; margin: 8px 0 16px; border-radius: 6px; border: 1px solid #334155; font-size: 16px; box-sizing: border-box; }
+    select, textarea, input { background: #1e293b; color: #f8fafc; }
     .buttons { display: flex; gap: 10px; }
     button { background: #2563eb; color: white; border: none; cursor: pointer; font-weight: bold; }
     button.secondary { background: #475569; }
@@ -17,11 +17,19 @@
 <body>
   <h1>Cipher Bench</h1>
 
+  <label for="cipherType">Cipher Algorithm:</label>
+  <select id="cipherType" onchange="toggleShift()">
+    <option value="caesar">Caesar Cipher (Shift)</option>
+    <option value="atbash">Atbash Cipher (Mirror A↔Z)</option>
+  </select>
+
   <label for="message">Message:</label>
   <textarea id="message" rows="4" placeholder="Type text to scramble or decode..."></textarea>
 
-  <label for="shift">Shift Key (1–25):</label>
-  <input type="number" id="shift" value="3" min="1" max="25" />
+  <div id="shiftGroup">
+    <label for="shift">Shift Key (1–25):</label>
+    <input type="number" id="shift" value="3" min="1" max="25" />
+  </div>
 
   <div class="buttons">
     <button onclick="runCipher(true)">Encipher (Lock)</button>
@@ -32,19 +40,35 @@
   <textarea id="output" rows="4" readonly placeholder="Result appears here..."></textarea>
 
   <script>
-    function runCipher(encrypt) {
-      const text = document.getElementById("message").value;
-      let shift = parseInt(document.getElementById("shift").value, 10) || 0;
-      if (!encrypt) shift = -shift;
+    function toggleShift() {
+      const type = document.getElementById("cipherType").value;
+      document.getElementById("shiftGroup").style.display = type === "caesar" ? "block" : "none";
+    }
 
-      const result = text.replace(/[a-z]/gi, (char) => {
-        const base = char <= "Z" ? 65 : 97;
-        return String.fromCharCode(((char.charCodeAt(0) - base + shift + 26) % 26) + base);
-      });
+    function runCipher(encrypt) {
+      const type = document.getElementById("cipherType").value;
+      const text = document.getElementById("message").value;
+      let result = "";
+
+      if (type === "caesar") {
+        let shift = parseInt(document.getElementById("shift").value, 10) || 0;
+        if (!encrypt) shift = -shift;
+        result = text.replace(/[a-z]/gi, (char) => {
+          const base = char <= "Z" ? 65 : 97;
+          return String.fromCharCode(((char.charCodeAt(0) - base + shift + 26) % 26) + base);
+        });
+      } else if (type === "atbash") {
+        // Atbash mirrors the alphabet (A=Z, B=Y), so locking and unlocking use the exact same math
+        result = text.replace(/[a-z]/gi, (char) => {
+          const base = char <= "Z" ? 65 : 97;
+          return String.fromCharCode(base + (25 - (char.charCodeAt(0) - base)));
+        });
+      }
 
       document.getElementById("output").value = result;
     }
   </script>
 </body>
 </html>
+
 
