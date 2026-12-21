@@ -1,5 +1,50 @@
-<doctype html>
-< html lang="en">
-meta charset="UTF-8" />
-<title>cipher Bench</title>
-<h1>Cipher Bench</h1>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cipher Bench</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; background: #0f172a; color: #f8fafc; }
+    textarea, input, button { width: 100%; padding: 10px; margin: 8px 0 16px; border-radius: 6px; border: 1px solid #334155; font-size: 16px; box-sizing: border-box; }
+    textarea, input { background: #1e293b; color: #f8fafc; }
+    .buttons { display: flex; gap: 10px; }
+    button { background: #2563eb; color: white; border: none; cursor: pointer; font-weight: bold; }
+    button.secondary { background: #475569; }
+    button:hover { opacity: 0.9; }
+  </style>
+</head>
+<body>
+  <h1>Cipher Bench</h1>
+
+  <label for="message">Message:</label>
+  <textarea id="message" rows="4" placeholder="Type text to scramble or decode..."></textarea>
+
+  <label for="shift">Shift Key (1–25):</label>
+  <input type="number" id="shift" value="3" min="1" max="25" />
+
+  <div class="buttons">
+    <button onclick="runCipher(true)">Encipher (Lock)</button>
+    <button class="secondary" onclick="runCipher(false)">Decipher (Unlock)</button>
+  </div>
+
+  <label for="output">Result:</label>
+  <textarea id="output" rows="4" readonly placeholder="Result appears here..."></textarea>
+
+  <script>
+    function runCipher(encrypt) {
+      const text = document.getElementById("message").value;
+      let shift = parseInt(document.getElementById("shift").value, 10) || 0;
+      if (!encrypt) shift = -shift;
+
+      const result = text.replace(/[a-z]/gi, (char) => {
+        const base = char <= "Z" ? 65 : 97;
+        return String.fromCharCode(((char.charCodeAt(0) - base + shift + 26) % 26) + base);
+      });
+
+      document.getElementById("output").value = result;
+    }
+  </script>
+</body>
+</html>
+
